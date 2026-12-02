@@ -82,6 +82,82 @@ const mockLineups = [
 
 ]
 
+const mockMatchData = {
+  statistics: [
+    {
+      team: {
+        id: 42,
+        name: "Arsenal",
+        logo: "https://media.api-sports.io/football/teams/42.png"
+      },
+      statistics: [
+        { type: "Shots on Goal", value: 7 },
+        { type: "Shots off Goal", value: 6 },
+        { type: "Total Shots", value: 16 },
+        { type: "Blocked Shots", value: 3 },
+        { type: "Shots insidebox", value: 11 },
+        { type: "Shots outsidebox", value: 5 },
+        { type: "Fouls", value: 10 },
+        { type: "Corner Kicks", value: 8 },
+        { type: "Offsides", value: 2 },
+        { type: "Ball Possession", value: "62%" },
+        { type: "Yellow Cards", value: 1 },
+        { type: "Red Cards", value: null },
+        { type: "Goalkeeper Saves", value: 2 },
+        { type: "Total passes", value: 548 },
+        { type: "Passes accurate", value: 486 },
+        { type: "Passes %", value: "89%" }
+      ]
+    },
+    {
+      team: {
+        id: 322,
+        name: "Hull City",
+        logo: "https://media.api-sports.io/football/teams/322.png"
+      },
+      statistics: [
+        { type: "Shots on Goal", value: 3 },
+        { type: "Shots off Goal", value: 4 },
+        { type: "Total Shots", value: 9 },
+        { type: "Blocked Shots", value: 2 },
+        { type: "Shots insidebox", value: 5 },
+        { type: "Shots outsidebox", value: 4 },
+        { type: "Fouls", value: 13 },
+        { type: "Corner Kicks", value: 4 },
+        { type: "Offsides", value: 1 },
+        { type: "Ball Possession", value: "38%" },
+        { type: "Yellow Cards", value: 3 },
+        { type: "Red Cards", value: null },
+        { type: "Goalkeeper Saves", value: 6 },
+        { type: "Total passes", value: 332 },
+        { type: "Passes accurate", value: 271 },
+        { type: "Passes %", value: "82%" }
+    ]
+    }
+]
+};
+
+const DESIRED_STATS = [
+"Shots on Goal",
+"Corner Kicks",
+"Ball Possession",
+"Red Cards"
+];
+
+const mockHomeStats = [
+{ type: "Shots on Goal", value: 6 },
+{ type: "Corner Kicks", value: 4 },
+{ type: "Ball Possession", value: 58 },
+{ type: "Red Cards", value: null }
+];
+
+const mockAwayStats = [
+{ type: "Shots on Goal", value: 3 },
+{ type: "Ball Possession", value: 42 },
+{ type: "Red Cards", value: 0 }
+  // "Corner Kicks" intentionally missing to test fallback to 0
+];
+
 eventsButton.addEventListener('click', function (e) {
     e.preventDefault();
     matchContentContainer.innerHTML = createEvents(selectedFixture)
@@ -96,7 +172,6 @@ eventsButton.addEventListener('click', function (e) {
 
 statsButton.addEventListener('click', function (e){
     e.preventDefault();
-    eventFeed.classList.add('hidden')
     statsFeed.classList.remove('hidden')
     eventsButton.classList.remove('active')
     statsButton.classList.add('active')
@@ -109,7 +184,6 @@ lineupsButton.addEventListener('click', function (e) {
     renderLineups(mockLineups)
     matchContentContainer.classList.add('lineups-active')  
     matchContentContainer.classList.remove('events-active')  
-    eventFeed.classList.add('hidden')
     statsFeed.classList.add('hidden')
     eventsButton.classList.remove('active')
     statsButton.classList.remove('active')
@@ -144,7 +218,6 @@ async function getSeason() {
     })
     const data = await response.json()
     season = data.response
-    console.log(season)
     return season
 }
 
@@ -194,8 +267,6 @@ fixturesLog.addEventListener ('click', async function (e) {
         }
         const data = await response.json();
         matchEvents = data.response
-        console.log(matchEvents)
-        
 
     } catch (error) {
         console.error('Caught an error during the fetch:', error.message);
@@ -206,7 +277,6 @@ fixturesLog.addEventListener ('click', async function (e) {
     
 
     selectedFixture = season.find(fixture => fixture.fixture.id == matchId)
-    console.log(selectedFixture)
     if (selectedFixture) {
         selectedFixture.events = matchEvents
         
@@ -323,5 +393,37 @@ function renderLineups(lineupsData) {
     matchContentContainer.innerHTML = createLineups(lineupsData)
 }
 
+function createStats(stats) {
+    
+}
 
 
+function buildStatsRows(homeStats, awayStats) {
+const rows = DESIRED_STATS.map((item) => {
+const homeStat = getStatValue(homeStats, item);
+const awayStat = getStatValue(awayStats, item);
+
+return {
+    stat: item, 
+    home: homeStat,
+    away: awayStat
+}
+
+})
+
+return rows
+}
+
+function getStatValue(statsList, targetStat) {
+ const findStat = statsList.find((item) =>{
+return item.type === targetStat
+    })
+
+ if (findStat && findStat.value !== null && findStat.value !== undefined) {
+    return findStat.value;
+ }
+ else {
+    return 0;
+ }
+}
+console.log(buildStatsRows(mockHomeStats, mockAwayStats))

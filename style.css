@@ -392,11 +392,15 @@ padding: 1.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    
 }
 
 .team-card {
     border-radius: 5px;
     margin-bottom: 20px;
+    min-width: 295px;
+    gap: 5px;
 }
 
 .players-list {
@@ -411,6 +415,7 @@ padding: 1.25rem;
     padding: 0.6rem 0.8rem;
     background-color: #1e293b;
     border-radius: 8px;
+    text-align: center;
 }
 
 .subs-name {
@@ -431,8 +436,10 @@ padding: 1.25rem;
 }
 
 .subs-list {
+    margin-top: 15px;
     display: flex;
     flex-direction: column;
     gap: 8px;
     justify-content: space-between;
+    text-align: center;
 }
